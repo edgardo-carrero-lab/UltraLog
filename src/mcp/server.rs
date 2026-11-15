@@ -671,7 +671,7 @@ impl UltraLogMcpServer {
     }
 
     #[tool(
-        description = "Load an ECU log file. The format is detected from the contents. Supported: Haltech NSP CSV, ECUMaster CSV, RomRaider CSV (also generic Time-first OBD-II CSVs such as OBDLink), Speeduino/rusEFI MLG, AiM XRK/DRK, Link LLG, Emerald LG1/LG2, MegaSquirt TunerStudio CSV, TunerStudio MSL, MHD CSV, Motorsport Electronics ME Tuner CSV, RaceChrono CSV v3, Tactrix OpenPort standalone CSV, Torque Pro trackLog CSV, BlueDriver CSV, DynamicEFI CSV, Locomotive CSV and Woolich Racing Tuned CSV. Any other delimited text log loads as Generic CSV. Tune and project files (.msq, .mjlj, MaxxECU saves, DTAfast maps) are refused."
+        description = "Load an ECU log file. The format is detected from the contents. Supported: Haltech NSP CSV, ECUMaster CSV, RomRaider CSV (also generic Time-first OBD-II CSVs such as OBDLink), Speeduino/rusEFI MLG, AiM XRK/DRK, Link LLG, Emerald LG1/LG2, MegaSquirt TunerStudio CSV, TunerStudio MSL, MHD CSV, Motorsport Electronics ME Tuner CSV, RaceChrono CSV v3, Tactrix OpenPort standalone CSV, Torque Pro trackLog CSV, BlueDriver CSV, DynamicEFI CSV, Locomotive CSV, VersaTuner .vtlog and CSV export, and Woolich Racing Tuned CSV. Any other delimited text log loads as Generic CSV. Tune and project files (.msq, .mjlj, MaxxECU saves, DTAfast maps) are refused."
     )]
     async fn load_file(
         &self,
@@ -1883,6 +1883,7 @@ mod tests {
             EcuType::RomRaider,
             EcuType::Speeduino,
             EcuType::TorquePro,
+            EcuType::VersaTuner,
             EcuType::Woolich,
             EcuType::Unknown,
         ];
@@ -1907,6 +1908,7 @@ mod tests {
                 | EcuType::RomRaider
                 | EcuType::Speeduino
                 | EcuType::TorquePro
+                | EcuType::VersaTuner
                 | EcuType::Woolich => true,
             };
             if has_parser {
