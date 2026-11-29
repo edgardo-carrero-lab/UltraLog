@@ -25,6 +25,9 @@ pub struct ThemeSettings {
     pub intensity: f32,
     pub color_blind: bool,
     pub high_contrast: bool,
+    /// Light theme: the Paper palette (dark ink on white, Okabe-Ito data colours, no neon
+    /// effects) for the whole app. Ignores intensity; High contrast still wins.
+    pub light: bool,
 }
 
 impl Default for ThemeSettings {
@@ -33,6 +36,7 @@ impl Default for ThemeSettings {
             intensity: DEFAULT_INTENSITY,
             color_blind: false,
             high_contrast: false,
+            light: false,
         }
     }
 }
@@ -93,6 +97,11 @@ pub fn export_tokens(t: ExportTheme) -> Tokens {
 pub fn tokens_at(s: ThemeSettings) -> Tokens {
     if s.high_contrast {
         return ut::HC;
+    }
+    if s.light {
+        // Paper is already colour-blind safe (Okabe-Ito series, greyscale-readable maps) and has
+        // its effects off, so Color blind mode and intensity have nothing to add.
+        return ut::PAPER;
     }
     let i = s.intensity.clamp(0.0, 100.0);
     let mut t = if i <= NIGHT_DRIVE_INTENSITY {
@@ -275,9 +284,23 @@ fn nearest_stop(count: usize, v: f32) -> usize {
 
 // ---------- egui mapping ----------
 
+/// Whether a token table is a light theme (Paper): its base ground is light.
+pub fn is_light(t: &Tokens) -> bool {
+    let [r, g, b, _] = t.bg_base.to_array();
+    // Rec. 709 luma on the sRGB bytes is enough to tell white from the dark grounds.
+    0.2126 * f32::from(r) + 0.7152 * f32::from(g) + 0.0722 * f32::from(b) > 128.0
+}
+
 pub fn visuals(t: &Tokens) -> Visuals {
-    let mut v = Visuals::dark();
-    v.dark_mode = true;
+    let light = is_light(t);
+    let mut v = if light {
+        Visuals::light()
+    } else {
+        Visuals::dark()
+    };
+    v.dark_mode = !light;
+    // Shadows: deep on the dark grounds, soft on white.
+    let (window_alpha, popup_alpha) = if light { (40, 30) } else { (150, 120) };
     v.panel_fill = t.bg_panel;
     v.window_fill = t.bg_raised;
     v.extreme_bg_color = t.bg_field;
@@ -295,13 +318,13 @@ pub fn visuals(t: &Tokens) -> Visuals {
         offset: [0, 18],
         blur: 48,
         spread: 0,
-        color: Color32::from_black_alpha(150),
+        color: Color32::from_black_alpha(window_alpha),
     };
     v.popup_shadow = Shadow {
         offset: [0, 8],
         blur: 24,
         spread: 0,
-        color: Color32::from_black_alpha(120),
+        color: Color32::from_black_alpha(popup_alpha),
     };
 
     let w = &mut v.widgets;
@@ -351,12 +374,17 @@ pub fn glow(t: &Tokens, color: Color32) -> Option<Shadow> {
     })
 }
 
-/// Pin the app to the dark theme slot and install `t` as its visuals, with the type scale at
-/// `font_scale`. Without the pin, egui follows the OS appearance and would swap in its own light
-/// style.
+/// Pin the app to the dark theme slot (or the light one for a light table such as Paper) and
+/// install `t` as its visuals, with the type scale at `font_scale`. Without the pin, egui follows
+/// the OS appearance and would swap in its own style.
 pub fn install(ctx: &egui::Context, t: &Tokens, font_scale: f32) {
-    ctx.set_theme(egui::ThemePreference::Dark);
-    ctx.style_mut_of(egui::Theme::Dark, |style| {
+    let (preference, slot) = if is_light(t) {
+        (egui::ThemePreference::Light, egui::Theme::Light)
+    } else {
+        (egui::ThemePreference::Dark, egui::Theme::Dark)
+    };
+    ctx.set_theme(preference);
+    ctx.style_mut_of(slot, |style| {
         style.visuals = visuals(t);
         style.text_styles = crate::ui::fonts::text_styles(font_scale);
         // Window body padding is space-4 (Window spec).
@@ -586,6 +614,7 @@ mod tests {
             intensity,
             color_blind,
             high_contrast,
+            light: false,
         }
     }
 
@@ -740,5 +769,22 @@ mod tests {
     fn export_tokens_ignore_settings() {
         assert_eq!(export_tokens(ExportTheme::Paper), ut::PAPER);
         assert_eq!(export_tokens(ExportTheme::Graphite), ut::GRAPHITE);
+    }
+
+    #[test]
+    fn light_theme_is_paper_and_high_contrast_wins() {
+        let light = |intensity, color_blind, high_contrast| ThemeSettings {
+            light: true,
+            ..settings(intensity, color_blind, high_contrast)
+        };
+        assert_eq!(tokens_at(light(0.0, false, false)), ut::PAPER);
+        assert_eq!(tokens_at(light(100.0, true, false)), ut::PAPER);
+        assert_eq!(tokens_at(light(35.0, false, true)), ut::HC);
+        assert!(is_light(&ut::PAPER));
+        for dark in [ut::STEALTH, ut::NIGHT, ut::ULTRA, ut::HC, ut::GRAPHITE] {
+            assert!(!is_light(&dark));
+        }
+        assert!(!visuals(&ut::PAPER).dark_mode);
+        assert!(visuals(&ut::NIGHT).dark_mode);
     }
 }

@@ -52,6 +52,9 @@ pub struct UserSettings {
     /// High contrast theme: true black grounds, AAA text, intensity effects locked off.
     #[serde(default)]
     pub high_contrast: bool,
+    /// Light theme: the Paper palette for the whole app (dark ink on white). High contrast wins.
+    #[serde(default)]
+    pub light_theme: bool,
     /// ExportDialog choices: last format, and last theme per format (PDF, Paper by default).
     #[serde(default)]
     pub export: ExportChoice,
@@ -144,6 +147,7 @@ impl Default for UserSettings {
             color_blind_mode: false,
             ultra_intensity: default_ultra_intensity(),
             high_contrast: false,
+            light_theme: false,
             export: ExportChoice::default(),
             field_normalization: default_true(),
             cursor_tracking: default_true(),

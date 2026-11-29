@@ -84,6 +84,8 @@ settings:
   color_blind_desc: "Color-blind safe data colours, dashed and labelled lines, and stronger text contrast."
   high_contrast: "High contrast"
   high_contrast_desc: "Black grounds, white text and outlined controls. Turns off the neon effects."
+  light_theme: "Light theme"
+  light_theme_desc: "Dark text on white, like an exported chart. Uses the colour-blind safe palette; intensity has no effect. High contrast overrides it."
   font_size: "Font size"
   cursor_tracking: "Cursor tracking"
   cursor_tracking_desc: "Keep cursor centered while scrubbing"

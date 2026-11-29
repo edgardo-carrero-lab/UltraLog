@@ -110,6 +110,8 @@ pub struct UltraLogApp {
     pub(crate) ultra_intensity: u8,
     /// High contrast theme; locks the intensity effects off
     pub(crate) high_contrast: bool,
+    /// Light theme (Paper palette); High contrast wins
+    pub(crate) light_theme: bool,
     // === Export ===
     /// ExportDialog choices, remembered across sessions.
     pub(crate) export_choice: crate::ui::export_sheet::ExportChoice,
@@ -268,6 +270,7 @@ impl Default for UltraLogApp {
             color_blind_mode: false,
             ultra_intensity: crate::ui::theme::DEFAULT_INTENSITY as u8,
             high_contrast: false,
+            light_theme: false,
             export_choice: Default::default(),
             show_export_dialog: false,
             show_about: false,
@@ -350,6 +353,7 @@ impl UltraLogApp {
             color_blind_mode: user_settings.color_blind_mode,
             ultra_intensity: user_settings.ultra_intensity.min(100),
             high_contrast: user_settings.high_contrast,
+            light_theme: user_settings.light_theme,
             export_choice: user_settings.export,
             field_normalization: user_settings.field_normalization,
             cursor_tracking: user_settings.cursor_tracking,
@@ -417,7 +421,7 @@ impl UltraLogApp {
         crate::ui::theme::series(
             &self.tokens,
             color_index,
-            self.color_blind_mode || self.high_contrast,
+            self.color_blind_mode || self.high_contrast || self.light_theme,
         )
     }
 
@@ -431,7 +435,7 @@ impl UltraLogApp {
             Some(tab) if tab.compare.is_some() => crate::ui::theme::compare_series(
                 &self.tokens,
                 selected.color_index,
-                self.color_blind_mode || self.high_contrast,
+                self.color_blind_mode || self.high_contrast || self.light_theme,
                 tab.log_role(selected) == crate::state::LogRole::B,
             ),
             _ => self.series_style(selected.color_index),
@@ -477,6 +481,7 @@ impl UltraLogApp {
             intensity: f32::from(self.ultra_intensity),
             color_blind: self.color_blind_mode,
             high_contrast: self.high_contrast,
+            light: self.light_theme,
         }
     }
 
@@ -1845,7 +1850,7 @@ impl UltraLogApp {
         if tab.compare.is_none() {
             return crate::state::next_color_index(&tab.selected_channels);
         }
-        let distinct = if self.color_blind_mode || self.high_contrast {
+        let distinct = if self.color_blind_mode || self.high_contrast || self.light_theme {
             8
         } else {
             10
@@ -2680,6 +2685,7 @@ impl eframe::App for UltraLogApp {
             color_blind_mode: self.color_blind_mode,
             ultra_intensity: self.ultra_intensity,
             high_contrast: self.high_contrast,
+            light_theme: self.light_theme,
             export: self.export_choice,
             field_normalization: self.field_normalization,
             cursor_tracking: self.cursor_tracking,

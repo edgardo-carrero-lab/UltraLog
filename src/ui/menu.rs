@@ -273,14 +273,17 @@ impl UltraLogApp {
                 });
             });
 
-            // Theme menu: the Ultra intensity control from Settings → Display, labelled with
-            // the current level. Clicks inside must not close it, or the slider and the stop
-            // labels could not be used.
-            let theme_label = format!(
-                "{} {}",
-                icon::MOON_STARS,
-                theme::intensity_name(self.ultra_intensity)
-            );
+            // Theme menu: the Light theme switch and the Ultra intensity control from Settings →
+            // Display, labelled with the theme in use (High contrast and Light ignore intensity).
+            // Clicks inside must not close it, or the slider and the stop labels could not be used.
+            let current = if self.high_contrast {
+                t!("settings.high_contrast").to_string()
+            } else if self.light_theme {
+                t!("settings.light_theme").to_string()
+            } else {
+                theme::intensity_name(self.ultra_intensity).to_string()
+            };
+            let theme_label = format!("{} {}", icon::MOON_STARS, current);
             egui::containers::menu::MenuButton::new(theme_label)
                 .config(
                     egui::containers::menu::MenuConfig::find(ui)
@@ -289,6 +292,12 @@ impl UltraLogApp {
                 .ui(ui, |ui| {
                     ui.set_width(THEME_MENU_WIDTH);
                     ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
+                    crate::ui::components::checkbox(
+                        ui,
+                        &mut self.light_theme,
+                        t!("settings.light_theme"),
+                    );
+                    ui.add_space(crate::ui::theme::tokens::space::SPACE_2);
                     self.render_intensity_control(ui);
                 });
         });
