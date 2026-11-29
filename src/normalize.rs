@@ -355,6 +355,30 @@ static NORMALIZATION_MAP: LazyLock<HashMap<&'static str, Vec<&'static str>>> =
 
         map.insert("Gear", vec!["Gear", "Current Gear", "GearPosition", "gear"]);
 
+        // VersaTuner (Mazda) CSV names, as the parser leaves them (unit stripped). Intake air
+        // temperature, knock retard, mass air flow and vehicle speed already match above.
+        // The ECU's own lambda reading comes from the stock narrowband sensor, so it is "O2";
+        // a wideband merged in from another logger ("Wideband lambda") is "Lambda 1", and
+        // the table generators prefer it when both are present. "Desired equivalence/air to
+        // fuel ratio" is left unmapped on purpose: VersaTuner freezes it in open loop, so it
+        // is not a usable target there.
+        for (normalized, sources) in [
+            ("RPM", &["Engine RPM"][..]),
+            ("O2", &["Actual equivalence/air to fuel ratio"][..]),
+            ("Lambda 1", &["Wideband lambda"][..]),
+            ("LTFT", &["Long term fuel trim"][..]),
+            ("STFT", &["Short term fuel trim (primary sensor)"][..]),
+            ("TPS", &["Relative throttle position"][..]),
+            ("Coolant Temp", &["Engine coolant temperature"][..]),
+            ("Pulse Width", &["Fuel injection pulse width"][..]),
+            ("Ignition Adv", &["Ignition timing advance - leading"][..]),
+            ("Battery V", &["Control module voltage"][..]),
+        ] {
+            map.entry(normalized)
+                .or_insert_with(Vec::new)
+                .extend_from_slice(sources);
+        }
+
         map
     });
 
@@ -576,6 +600,37 @@ mod tests {
         assert_eq!(normalize_channel_name("TPS"), "TPS");
         assert_eq!(normalize_channel_name("Throttle Position"), "TPS");
         assert_eq!(normalize_channel_name("PedalPos"), "TPS");
+    }
+
+    #[test]
+    fn test_normalize_versatuner() {
+        assert_eq!(normalize_channel_name("Engine RPM"), "RPM");
+        assert_eq!(
+            normalize_channel_name("Actual equivalence/air to fuel ratio"),
+            "O2"
+        );
+        assert_eq!(normalize_channel_name("Wideband lambda"), "Lambda 1");
+        assert_eq!(normalize_channel_name("Long term fuel trim"), "LTFT");
+        assert_eq!(
+            normalize_channel_name("Short term fuel trim (primary sensor)"),
+            "STFT"
+        );
+        assert_eq!(normalize_channel_name("Relative throttle position"), "TPS");
+        assert_eq!(
+            normalize_channel_name("Engine coolant temperature"),
+            "Coolant Temp"
+        );
+        assert_eq!(normalize_channel_name("Intake air temperature"), "IAT");
+        // Unmapped on purpose: frozen in open loop on VersaTuner.
+        assert_eq!(
+            normalize_channel_name("Desired equivalence/air to fuel ratio"),
+            "Desired equivalence/air to fuel ratio"
+        );
+        // BETA channels keep their own names.
+        assert_eq!(
+            normalize_channel_name("Secondary shutter valve status BETA"),
+            "Secondary shutter valve status BETA"
+        );
     }
 
     #[test]
