@@ -310,6 +310,14 @@ pub const PID_TABLE_RX8_G2: &[PidInfo] = &[
         unit: "%",
         confirmed: false,
     },
+    // 30, 47 and 49, and 34 = APV 2 / 52 = fans (they were swapped here), were read from VersaTuner Dashboard
+    // presets on 2026-11-29: a preset stores PID numbers and the Dashboard names each gauge.
+    PidInfo {
+        id: 30,
+        name: "Intake air shutter valve status BETA",
+        unit: "",
+        confirmed: true,
+    },
     PidInfo {
         id: 31,
         name: "Clutch pedal position",
@@ -330,7 +338,7 @@ pub const PID_TABLE_RX8_G2: &[PidInfo] = &[
     },
     PidInfo {
         id: 34,
-        name: "Fan 1 and 2 status",
+        name: "Auxiliary port valve 2 status",
         unit: "",
         confirmed: true,
     },
@@ -384,8 +392,20 @@ pub const PID_TABLE_RX8_G2: &[PidInfo] = &[
         confirmed: false,
     },
     PidInfo {
+        id: 47,
+        name: "Number of oil control valves open BETA",
+        unit: "",
+        confirmed: true,
+    },
+    PidInfo {
+        id: 49,
+        name: "Variable dynamic intake status",
+        unit: "",
+        confirmed: true,
+    },
+    PidInfo {
         id: 52,
-        name: "Auxiliary port valve 2 status",
+        name: "Fan 1 and 2 status",
         unit: "",
         confirmed: true,
     },
