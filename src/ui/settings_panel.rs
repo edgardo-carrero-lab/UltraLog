@@ -102,7 +102,8 @@ impl UltraLogApp {
     /// menu bar's theme menu (`render_menu_bar`).
     pub(crate) fn render_intensity_control(&mut self, ui: &mut egui::Ui) {
         let t = self.tokens;
-        let locked = self.high_contrast;
+        // Intensity has no effect on High contrast or the light theme.
+        let locked = self.high_contrast || self.light_theme;
         let mut value = self.ultra_intensity;
         // Keep clear of the panel's floating scroll bar so the readout and "Ultra" stay visible.
         let width = ui.available_width() - ui.spacing().scroll.bar_width - space::SPACE_1;
@@ -241,6 +242,16 @@ impl UltraLogApp {
             }
             ui.label(
                 egui::RichText::new(t!("settings.high_contrast_desc"))
+                    .small()
+                    .color(self.tokens.ink_subtle),
+            );
+
+            ui.add_space(8.0);
+
+            // Light theme
+            components::checkbox(ui, &mut self.light_theme, t!("settings.light_theme"));
+            ui.label(
+                egui::RichText::new(t!("settings.light_theme_desc"))
                     .small()
                     .color(self.tokens.ink_subtle),
             );
