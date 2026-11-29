@@ -468,8 +468,12 @@ fn name_score(role: ChannelRole, raw_name: &str, custom: Option<&HashMap<String,
         .any(|c| c.eq_ignore_ascii_case(&normalized))
     {
         // Duty cycle works for step detection but a true pulse width is the
-        // better channel when both are logged.
-        score = if normalized.eq_ignore_ascii_case("Duty Cycle") {
+        // better channel when both are logged. Likewise a plain "O2" (a
+        // narrowband sensor, such as the ECU's own reading in a VersaTuner log)
+        // works, but a wideband lambda or AFR channel is better when both are.
+        score = if normalized.eq_ignore_ascii_case("Duty Cycle")
+            || normalized.eq_ignore_ascii_case("O2")
+        {
             90
         } else {
             100
@@ -609,6 +613,24 @@ mod tests {
             0
         );
         assert_eq!(name_score(ChannelRole::PulseWidth, "Duty Cycle", None), 90);
+        // VersaTuner: the stock narrowband reading ranks below a merged wideband.
+        assert_eq!(
+            name_score(
+                ChannelRole::Lambda,
+                "Actual equivalence/air to fuel ratio",
+                None
+            ),
+            90
+        );
+        assert_eq!(
+            name_score(ChannelRole::Lambda, "Wideband lambda", None),
+            100
+        );
+        assert_eq!(name_score(ChannelRole::Rpm, "Engine RPM", None), 100);
+        assert_eq!(
+            name_score(ChannelRole::PulseWidth, "Fuel injection pulse width", None),
+            100
+        );
         assert!(name_score(ChannelRole::AeActive, "Fuel: TPS AE Active", None) >= 40);
         assert_eq!(
             name_score(ChannelRole::AeActive, "Fuel: TPS AE: reset time", None),
