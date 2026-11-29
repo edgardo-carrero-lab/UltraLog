@@ -366,8 +366,21 @@ static NORMALIZATION_MAP: LazyLock<HashMap<&'static str, Vec<&'static str>>> =
             ("RPM", &["Engine RPM"][..]),
             ("O2", &["Actual equivalence/air to fuel ratio"][..]),
             ("Lambda 1", &["Wideband lambda"][..]),
-            ("LTFT", &["Long term fuel trim"][..]),
-            ("STFT", &["Short term fuel trim (primary sensor)"][..]),
+            // VersaTuner renamed these on 2026-11-27 (same PID numbers): both spellings map.
+            (
+                "LTFT",
+                &[
+                    "Long term fuel trim",
+                    "Long term fuel trim (wideband sensor)",
+                ][..],
+            ),
+            (
+                "STFT",
+                &[
+                    "Short term fuel trim (primary sensor)",
+                    "Short term fuel trim (wideband sensor)",
+                ][..],
+            ),
             ("TPS", &["Relative throttle position"][..]),
             ("Coolant Temp", &["Engine coolant temperature"][..]),
             ("Pulse Width", &["Fuel injection pulse width"][..]),
@@ -611,6 +624,14 @@ mod tests {
         );
         assert_eq!(normalize_channel_name("Wideband lambda"), "Lambda 1");
         assert_eq!(normalize_channel_name("Long term fuel trim"), "LTFT");
+        assert_eq!(
+            normalize_channel_name("Long term fuel trim (wideband sensor)"),
+            "LTFT"
+        );
+        assert_eq!(
+            normalize_channel_name("Short term fuel trim (wideband sensor)"),
+            "STFT"
+        );
         assert_eq!(
             normalize_channel_name("Short term fuel trim (primary sensor)"),
             "STFT"
